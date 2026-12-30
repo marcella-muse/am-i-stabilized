@@ -21,7 +21,7 @@ Deploy: push to GitHub → import in Vercel → add the env vars → done.
 |---|---|---|
 | Rules engine | `lib/engine.ts` | Deterministic TypeScript. Every score change is a `Reason` the UI shows. This is the core — open-source it. |
 | NYC data | `lib/nyc.ts` | GeoSearch (address → BBL), PLUTO, HPD registrations, HPD violations, J-51 (historical). Failures become "unknown", never "no". |
-| Documents | `lib/documents.ts` | Rent-history email, REC-1 fill-in guide, determination-request letter. Generated in the browser. |
+| Documents | `lib/documents.ts` | Rent-history email, REC-1 fill-in guide, RA-89 overcharge-complaint guide (DHCR returns standalone status-determination requests and points tenants to RA-89). Generated in the browser. |
 | LLM layer | `app/api/explain/route.ts` | Optional. Rewrites the engine's verdict in plain English. Cannot change the verdict. Sends no personal info. |
 | Wizard | `app/page.tsx` | One page, five steps, client-side state only. |
 
@@ -36,7 +36,7 @@ Deploy: push to GitHub → import in Vercel → add the env vars → done.
 4. **DHCR contact details** (`lib/documents.ts → DHCR`): confirm the records email and mailing address on
    hcr.ny.gov/records-access.
 5. **Engine weights**: they're hand-tuned to produce sensible bands, not calibrated. Say so publicly.
-6. **Get a lawyer to read the result copy and the determination letter** before wide release.
+6. **Get a lawyer to read the result copy and the RA-89 guide** before wide release.
 
 ## Weekend plan
 

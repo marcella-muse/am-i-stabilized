@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluate, impliedIaiSpend, thresholdFor, type BuildingFacts, type TenantAnswers } from "../lib/engine";
-import { determinationLetter, rentHistoryEmail, rec1Guide } from "../lib/documents";
+import { ra89Guide, rentHistoryEmail, rec1Guide } from "../lib/documents";
 
 const prewar12: BuildingFacts = { yearBuilt: 1928, residentialUnits: 12, buildingClass: "C1", j51: false, hpdRegistered: true };
 const base: TenantAnswers = {
@@ -134,7 +134,15 @@ describe("documents", () => {
   it("leaves visible placeholders for blanks", () => {
     expect(rec1Guide({ ...t, fullName: "" })).toContain("[your full name]");
   });
-  it("determination letter carries the not-legal-advice note", () => {
-    expect(determinationLetter(t)).toMatch(/Not legal advice/);
+  it("RA-89 guide names the form, carries rent-history facts, and the not-legal-advice note", () => {
+    const g = ra89Guide(t, { lastRegisteredRent: 900, lastRegisteredYear: 2015 });
+    expect(g).toContain("RA-89");
+    expect(g).toContain("Rent Stabilized Apartment");
+    expect(g).toContain("$900 in 2015");
+    expect(g).not.toMatch(/determination of rent-stabilization status/);
+    expect(g).toMatch(/Not legal advice/);
+  });
+  it("RA-89 guide leaves blanks when there is no rent history yet", () => {
+    expect(ra89Guide(t)).toContain("$___ in ____");
   });
 });

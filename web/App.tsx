@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { evaluate, type BuildingFacts, type TenantAnswers, type Verdict, type Tri } from "../lib/engine";
-import { determinationLetter, rec1Guide, rentHistoryEmail, type TenantInfo } from "../lib/documents";
+import { ra89Guide, rec1Guide, rentHistoryEmail, type TenantInfo } from "../lib/documents";
 import { autocompleteAddress, searchAddress, lookupBuilding, type AddressMatch, type BuildingReport } from "../lib/nyc";
 
 type Step = "address" | "building" | "questions" | "result";
@@ -24,6 +24,14 @@ export default function App() {
   const [answers, setAnswers] = useState<TenantAnswers>(EMPTY_ANSWERS);
 
   const verdict = useMemo(() => (facts ? evaluate(facts, answers) : null), [facts, answers]);
+
+  // Every step change: back to the top, focus on the new step's heading.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    document.querySelector<HTMLElement>("[data-step-heading]")?.focus({ preventScroll: true });
+  }, [step]);
 
   return (
     <main className="wrap">
@@ -149,7 +157,7 @@ function AddressStep({ onLoaded }: { onLoaded: (r: BuildingReport) => void }) {
 
   return (
     <section className="card">
-      <h2>1 · Your building</h2>
+      <h2 data-step-heading tabIndex={-1}>1 · Your building</h2>
       <form onSubmit={search} className="row">
         <div className="combo">
           <input
@@ -228,7 +236,7 @@ function BuildingStep({
 
   return (
     <section className="card">
-      <h2>2 · What the public record says</h2>
+      <h2 data-step-heading tabIndex={-1}>2 · What the public record says</h2>
       <p className="hint">{report.match.label}</p>
       <dl className="facts">
         <Fact label="Year built" value={facts.yearBuilt ?? "Unknown"} />
@@ -300,7 +308,7 @@ function QuestionsStep({
 
   return (
     <section className="card">
-      <h2>3 · Things only you know</h2>
+      <h2 data-step-heading tabIndex={-1}>3 · Things only you know</h2>
       <p className="hint">"Not sure" is always a fine answer. Nothing you type here leaves your browser.</p>
 
       <TriQ
@@ -403,7 +411,7 @@ function ResultStep({
   return (
     <>
       <section className={`card verdict band-${verdict.band}`}>
-        <h2>4 · What it adds up to</h2>
+        <h2 data-step-heading tabIndex={-1}>4 · What it adds up to</h2>
         <p className="headline">{verdict.headline}</p>
         <Meter verdict={verdict} />
         <p className="hint">
@@ -528,10 +536,10 @@ function ActionKit({ report, answers }: { report: BuildingReport; answers: Tenan
         filename="rec-1-guide.txt"
       />
       <Doc
-        title="3. Request for a status determination"
-        when="Once you have your rent history — or if the landlord won't answer — this asks DHCR to rule on your unit."
-        text={determinationLetter(t)}
-        filename="determination-request.txt"
+        title="3. Overcharge complaint (DHCR Form RA-89)"
+        when="This is the form that actually gets DHCR to rule. Once you have your rent history, RA-89 asks DHCR to decide your unit's status, whether you've been overcharged, and whether it was properly registered — all at once. A standalone 'status determination' request is usually returned with instructions to file this instead. File by mail or at hcr.ny.gov, and keep paying your rent while it's pending."
+        text={ra89Guide(t, answers)}
+        filename="ra-89-guide.txt"
       />
     </section>
   );
